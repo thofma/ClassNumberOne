@@ -1,5 +1,6 @@
 using Hecke, ProgressMeter
 import FileWatching
+include(joinpath(@__DIR__, "..", "..", "..", "cache_lock.jl"))
 
 set_verbosity_level(:AbExt, 0)
 
@@ -34,7 +35,7 @@ function main()
 
   B = abs_bound_layer(1)
 
-  FileWatching.mkpidlock(first_layer_filename * ".pid") do
+  with_cache_lock(first_layer_filename * ".pid") do
     if isfile(first_layer_filename)
       @info pref * "File for first layer exists $(first_layer), $(B); loading ..."
       DB1 = read(first_layer_filename, Hecke.NFDB)

@@ -1,5 +1,6 @@
 using Hecke, ProgressMeter
 import FileWatching
+include(joinpath(@__DIR__, "..", "..", "..", "cache_lock.jl"))
 
 set_verbosity_level(:AbExt, 0)
 
@@ -24,7 +25,7 @@ function main()
 
   @info filesize(first_layer_filename)
 
-  FileWatching.mkpidlock(first_layer_filename * ".pid") do
+  with_cache_lock(first_layer_filename * ".pid") do
     @info pref * "File for first layer exists; loading ..."
     if filesize(first_layer_filename) == 0
       @info "File is empty!"

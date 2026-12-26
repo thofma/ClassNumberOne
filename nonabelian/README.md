@@ -19,6 +19,12 @@ preserve their existing function calls, arguments and check order:
 - `run_search_with_relative_group`: the existing relative group filter and
   automorphism reuse path, currently used by `64_180` and the generator template.
 
-The existing helpers in `../field_search_support.jl` are unchanged. The
-specialized searches under `96/` are unchanged. Groups still run independently;
-this refactor does not introduce a combined batch search.
+Shared database locks use `../cache_lock.jl`. It polls Julia's nonblocking
+`trymkpidlock` API once per second, so it works when NFS misses file deletion
+notifications. It retains the existing pidfile format and releases the lock
+when the callback returns or throws. It does not expire or remove another
+process's lock. The searches under `96/` use the same locking helper.
+
+The mathematical helpers in `../field_search_support.jl` are unchanged. Groups
+still run independently; this refactor does not introduce a combined batch
+search.
